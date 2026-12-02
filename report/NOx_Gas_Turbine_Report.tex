@@ -1,0 +1,529 @@
+\documentclass[11pt,a4paper,oneside,openany]{book}
+
+\usepackage[a4paper,left=30mm,right=22mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{palatino}
+\renewcommand{\labelitemi}{\small$\bullet$}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc}
+\usepackage{etoolbox}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\setstretch{1.1}
+\setlength{\parskip}{4pt}
+\graphicspath{{report_content/figures/}{report_content/images/}{../figures/}{figures/}{images/}}
+\renewcommand{\bibname}{References}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape NOx Prediction from Gas Turbine Sensor Data}
+\fancyhead[R]{\small\itshape\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{0pt}{\parindent0pt\raggedright
+  \ifnum\c@secnumdepth>\m@ne\large\scshape Chapter \thechapter\par\nobreak\vskip 6pt\fi
+  \huge\bfseries #1\par\nobreak\vskip 4pt\hrule\vskip 14pt}}
+\renewcommand{\@makeschapterhead}[1]{%
+  \vspace*{4pt}{\parindent0pt\centering\Large\bfseries\MakeUppercase{#1}\par\nobreak\vskip 18pt}}
+\makeatother
+
+\begin{document}
+
+\frontmatter
+\newgeometry{left=26mm,right=26mm,top=24mm,bottom=24mm}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=1.4pt] ($(current page.north west)+(14mm,-14mm)$) rectangle ($(current page.south east)+(-14mm,14mm)$);
+  \draw[line width=0.5pt] ($(current page.north west)+(15.6mm,-15.6mm)$) rectangle ($(current page.south east)+(-15.6mm,15.6mm)$);
+\end{tikzpicture}
+\centering
+\vspace*{4mm}
+{\large\itshape A Project Report on\par}
+\vspace{6mm}
+{\LARGE\bfseries PREDICTION OF NOx EMISSIONS FROM A\\[5pt] GAS TURBINE POWER PLANT\\[5pt] USING MACHINE LEARNING\par}
+\vspace{8mm}
+{\normalsize Submitted in partial fulfilment of the requirements of the course\par}
+\vspace{2mm}
+{\large\bfseries AI-ML in Chemical Engineering\par}
+\vspace{4mm}
+{\small\bfseries GitHub Repository: \href{https://github.com/vardhan-19/gas-turbine-nox-prediction}{\textbf{https://github.com/vardhan-19/gas-turbine-nox-prediction}}\par}
+\vspace{10mm}
+{\large\bfseries\underline{Submitted by}\par}
+\vspace{4mm}
+{\normalsize
+\begin{tabular}{l@{\hspace{18mm}}l}
+\textbf{Name} & \textbf{Roll No.} \\[3pt]
+Harshvardhan    & 2024UCH1034 \\
+Yash Raj        & 2024UCH1035 \\
+Naresh Beniwal  & 2024UCH1029 \\
+Dhananjay Kumar & 2024UCH1049 \\
+\end{tabular}\par}
+\vspace{14mm}
+{\large\bfseries\underline{Under the guidance of}\par}
+\vspace{3mm}
+{\normalsize Prof. Kailash Singh\\ Department of Chemical Engineering\par}
+\vspace{12mm}
+\includegraphics[width=38mm]{mnit_logo.png}\par
+\vfill
+{\large\bfseries Department of Chemical Engineering\\[2pt] Malaviya National Institute of Technology Jaipur\par}
+\vspace{2mm}
+{\normalsize November 2026\par}
+\vspace*{2mm}
+\end{titlepage}
+\restoregeometry
+\setcounter{page}{2}
+
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
+We hereby declare that the work presented in this project report, entitled \emph{Prediction of NOx Emissions from a Gas Turbine Power Plant Using Machine Learning}, was carried out by us for the course AI-ML in Chemical Engineering in the Department of Chemical Engineering, Malaviya National Institute of Technology Jaipur. The dataset used is publicly available from the UCI Machine Learning Repository and is cited in the references. All figures, tables, and error metrics in this report were generated from our accompanying Python code. This report has not been submitted elsewhere for any degree or coursework requirement.
+
+\vspace{12mm}
+\noindent
+\begin{tabular}{p{72mm}p{72mm}}
+\rule{55mm}{0.4pt} & \rule{55mm}{0.4pt} \\
+Harshvardhan (2024UCH1034) & Yash Raj (2024UCH1035) \\[14mm]
+\rule{55mm}{0.4pt} & \rule{55mm}{0.4pt} \\
+Naresh Beniwal (2024UCH1029) & Dhananjay Kumar (2024UCH1049) \\
+\end{tabular}
+
+\vspace{8mm}
+\noindent Place: Jaipur \hspace{40mm} Date: \rule{35mm}{0.4pt}
+
+\vspace{16mm}
+{\centering\Large\bfseries CERTIFICATE\par}\vspace{18pt}
+\addcontentsline{toc}{chapter}{Certificate}
+This is to certify that the project report entitled \emph{Prediction of NOx Emissions from a Gas Turbine Power Plant Using Machine Learning}, submitted by Harshvardhan (2024UCH1034), Yash Raj (2024UCH1035), Naresh Beniwal (2024UCH1029), and Dhananjay Kumar (2024UCH1049), is a record of work carried out by them for the course AI-ML in Chemical Engineering during the odd semester of the academic year 2026--27.
+
+\vspace{20mm}
+\noindent\rule{60mm}{0.4pt}\\
+Prof. Kailash Singh\\
+Department of Chemical Engineering\\
+Malaviya National Institute of Technology Jaipur
+
+\chapter*{Acknowledgement}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+We thank Prof.\ Kailash Singh for his guidance during the AI-ML in Chemical Engineering course and for letting our group pick an industrial emissions dataset for this project. His classes on regression, regularisation, and tree-based models gave us the starting point for the code used here.
+
+We are also grateful to H.~Kaya, P.~T\"ufekci, and E.~Uzun for making the five-year gas turbine operating dataset public on the UCI Machine Learning Repository, and to our classmates who discussed model results and cross-validation issues with us.
+
+\vspace{12mm}
+\begin{flushright}
+Harshvardhan\\
+Yash Raj\\
+Naresh Beniwal\\
+Dhananjay Kumar
+\end{flushright}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Power plants firing natural gas in turbines must log stack nitrogen oxides (NOx) and carbon monoxide (CO) to meet emission regulations. Continuous Emission Monitoring Systems (CEMS) measure flue gas directly in the stack, though analyser hardware is expensive to maintain and goes offline during faults or calibration. Predictive Emission Monitoring Systems (PEMS) estimate these gases from standard plant instrumentation instead.
+
+We tested six regression models on 36,733 hourly averaged records (2011--2015) from an industrial gas turbine using nine ambient and turbine measurements as inputs: linear regression, degree-2 polynomial ridge regression, $k$-nearest neighbours, a decision tree, a random forest, and XGBoost. When training and test hours are sampled randomly across all five years (80/20 split), XGBoost predicts NOx with $\mathrm{RMSE} = 3.76$~mg/m$^3$ ($R^2 = 0.895$), while plain linear regression gets $\mathrm{RMSE} = 7.95$~mg/m$^3$ ($R^2 = 0.529$). CO is harder to fit because of occasional large spikes; XGBoost reaches $R^2 = 0.775$ on CO.
+
+Results change completely when the split follows calendar time. Trained on 2011--2013 and tested on 2014--2015, uncalibrated XGBoost drops to $R^2 = -0.443$ and linear regression drops to $0.059$. Yearly summaries show that plant NOx dropped by around 9~mg/m$^3$ from 2014 onwards with no matching change in the nine sensor inputs. Subtracting a weekly offset calculated from 24 hours of reference analyser readings lifts XGBoost back to $R^2 = 0.600$ and random forest to $0.654$. Data-driven PEMS models can work well on real turbines, but only with periodic checks against physical analyser data.
+
+\vspace{10mm}
+\noindent\textbf{Keywords:} Gas turbine, NOx, Predictive Emission Monitoring System (PEMS), XGBoost, concept drift, recalibration.
+
+\vspace{4mm}
+\noindent\textbf{GitHub Repository:} \href{https://github.com/vardhan-19/gas-turbine-nox-prediction}{\textbf{https://github.com/vardhan-19/gas-turbine-nox-prediction}}
+
+{\setlength{\parskip}{0pt}\tableofcontents}
+
+\mainmatter
+\makeatletter\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{\par\vspace{14pt}}{}{}\makeatother
+
+\chapter{Introduction}
+
+\section{Background and Motivation}
+Natural-gas turbines generate electricity either on their own in simple-cycle plants or ahead of a steam turbine in combined-cycle units. Compared with coal boilers, gas turbines emit almost no sulphur dioxide or ash particulates. The pollutants that remain under strict reporting limits are nitric oxide (NO) and nitrogen dioxide ($\mathrm{NO_2}$), usually summed together as NOx, along with carbon monoxide (CO). Inside the combustor, high flame temperatures cause atmospheric nitrogen and oxygen to react into NOx. Incomplete oxidation when the flame runs cooler raises CO.
+
+In chemical engineering terms, the combustor is an open reactor whose outlet gas composition depends on air temperature, pressure, fuel flow, and turbine load. Plants have to keep valid hourly emission records across the entire year for regulatory compliance.
+
+\section{CEMS and Predictive Emission Monitoring}
+Most plants meet reporting rules with a Continuous Emission Monitoring System (CEMS). A sample probe pulls flue gas from the stack through heated tubing into moisture traps and gas analysers. Direct measurements are reliable when everything is calibrated, but CEMS units require reference gas cylinders, spare sensors, and trained staff. When an analyser fails or goes down for maintenance, the plant still has to supply valid hourly figures.
+
+A Predictive Emission Monitoring System (PEMS) estimates stack emissions from control-system measurements that are already logged continuously, including pressures, temperatures, and generator power output. Under U.S.\ EPA Performance Specification~16 \cite{epa}, a certified PEMS can serve as a backup or primary monitor if it passes regular accuracy audits. First-principles combustor models need detailed burner geometry and fuel-staging maps that turbine vendors rarely disclose. Fitting regression models to historical plant records avoids that problem and directly applies the supervised learning methods covered in our course.
+
+\section{Scope and Objectives}
+We evaluated data-driven prediction of hourly NOx and CO using five years of public operating logs. Our goals in this project were to:
+\begin{enumerate}
+  \item Inspect the 2011--2015 UCI gas turbine dataset for operating bounds, sensor correlations, and year-to-year changes.
+  \item Train and tune six regression models (linear, polynomial ridge, KNN, decision tree, random forest, and XGBoost) on the same feature set.
+  \item Check which input sensors drive XGBoost predictions using split gain and permutation importance, and compare that ranking against thermal NOx theory.
+  \item Compare a random 80/20 split against chronological testing (2011--2013 train, 2014--2015 test) and see how much accuracy simple weekly or daily offset corrections recover.
+\end{enumerate}
+
+\chapter{Process and Modelling Overview}
+
+\section{Gas Turbine Operation}
+A single-shaft gas turbine puts the compressor, combustor, and power turbine on one mechanical shaft coupled to a generator (Figure~\ref{fig:gt}). Outside air at ambient temperature AT, pressure AP, and humidity AH passes through an intake filter (pressure drop AFDP) into the axial compressor. The compressor raises air pressure by roughly 10 to 20 times to compressor discharge pressure CDP.
+
+Compressed air enters the combustor, where natural gas burns continuously in excess air. Hot combustion gases enter the turbine stage at turbine inlet temperature TIT, expand to drive the compressor and electrical generator (producing energy yield TEY), and leave to the exhaust duct at turbine after temperature TAT and exhaust pressure GTEP.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>={Stealth[length=2.2mm]}, font=\small, line width=0.7pt]
+  \draw[->] (-3.4,0) -- (-2.0,0);
+  \node[left] at (-3.4,0) {Air};
+  \node[above] at (-3.15,0.15) {AT, AP, AH};
+  \draw (-2.0,-0.6) rectangle (-1.5,0.6);
+  \foreach \y in {-0.45,-0.2,0.05,0.3} \draw (-2.0,\y) -- (-1.5,\y+0.15);
+  \node[below,align=center] at (-1.75,-0.65) {Filter\\(AFDP)};
+  \draw[->] (-1.5,0) -- (0,0);
+  \draw (0,1.2) -- (2.6,0.6) -- (2.6,-0.6) -- (0,-1.2) -- cycle;
+  \node at (1.3,0) {Compressor};
+  \draw (2.6,-0.6) rectangle (5.0,0.6);
+  \node at (3.8,0) {Combustor};
+  \draw (5.0,0.6) -- (7.6,1.2) -- (7.6,-1.2) -- (5.0,-0.6) -- cycle;
+  \node at (6.3,0) {Turbine};
+  \draw[->] (3.8,1.9) -- (3.8,0.6);
+  \node[above] at (3.8,1.9) {Natural gas};
+  \node[below] at (2.6,-0.65) {CDP};
+  \node[below] at (5.0,-0.65) {TIT};
+  \draw[line width=1.8pt] (7.6,0) -- (8.6,0);
+  \draw (8.6,-0.6) rectangle (10.6,0.6);
+  \node at (9.6,0) {Generator};
+  \draw[->] (10.6,0) -- (11.4,0);
+  \node[right] at (11.4,0) {TEY};
+  \draw[->] (7.6,0.95) -- (8.1,0.95) -- (8.1,2.2);
+  \draw (7.8,2.2) rectangle (8.4,3.3);
+  \node[right,align=left] at (8.5,2.75) {Exhaust: TAT, GTEP\\Stack analyser: NOx, CO};
+\end{tikzpicture}}
+\caption{Layout of the gas turbine unit and locations of the measured variables (definitions in Table~\ref{tab:vars}).}
+\label{fig:gt}
+\end{figure}
+
+\section{NOx and CO Formation Mechanisms}
+Natural gas carries negligible organically bound nitrogen, so fuel NOx is minimal. Most NOx comes from thermal and prompt routes \cite{turns}. Thermal NOx follows the three-step Zeldovich mechanism:
+\begin{align*}
+\mathrm{N_2 + O} &\rightleftharpoons \mathrm{NO + N}\\
+\mathrm{N + O_2} &\rightleftharpoons \mathrm{NO + O}\\
+\mathrm{N + OH} &\rightleftharpoons \mathrm{NO + H}
+\end{align*}
+The first reaction has a high activation barrier, which makes thermal NOx climb steeply above roughly 1500~$^\circ$C. Prompt NOx forms inside the flame front from hydrocarbon radicals reacting with $\mathrm{N_2}$ and adds a smaller share.
+
+Cold inlet air is denser, so it pushes more air mass through the machine and changes combustion conditions in ways that raise NOx. Higher humidity adds water vapour that absorbs heat and cools peak flame zones. CO moves the other way: it spikes when combustion zones run too cool or residence time drops, such as during part-load operation. Because modern dry low-NOx burners stage fuel across multiple nozzles under closed-loop control, real sensor curves bend and switch across operating regimes.
+
+\section{Regression Models and Evaluation Metrics}
+Each algorithm learns $\hat y = f(\mathbf{x})$ from the nine sensor inputs $\mathbf{x} \in \mathbb{R}^9$ to either NOx or CO, following standard definitions \cite{notes,hastie}.
+
+\paragraph{Linear Regression.} Ordinary least squares fits $\hat y = w_0 + \mathbf{w}^\top\mathbf{x}$ by minimising the sum of squared errors. It is simple to interpret and fast, though it cannot capture curved response surfaces or sensor interactions.
+
+\paragraph{Polynomial Regression with Ridge Penalty.} Degree-2 expansion adds all squared terms and pairwise products of the nine inputs (54 columns total). Because load sensors move together, polynomial columns become strongly collinear, so an $L_2$ ridge penalty keeps weights bounded:
+\begin{equation}
+\min_{\mathbf{w}}\ \sum_{i=1}^{n}\bigl(y_i - \mathbf{w}^\top\phi(\mathbf{x}_i)\bigr)^2 + \alpha\lVert\mathbf{w}\rVert^2 .
+\end{equation}
+
+\paragraph{$k$-Nearest Neighbours (KNN).} Rather than fitting a global equation, KNN averages the target values of the $k$ closest training hours using Euclidean distance on standardised features. Predictions are purely local, at the cost of scanning the stored training set at test time.
+
+\paragraph{Decision Tree.} A tree partitions the nine-dimensional input space recursively along single-sensor thresholds chosen to cut child-node variance. Deep trees adapt well to hard controller limits, but single trees tend to overfit noisy training points.
+
+\paragraph{Random Forest.} Random forest grows $B = 300$ trees on bootstrap samples and restricts each split to a random subset of candidate features \cite{breiman}. Averaging across trees reduces variance without requiring feature scaling.
+
+\paragraph{XGBoost.} Gradient boosting fits trees in sequence so that each new tree $f_m$ corrects residuals left by earlier trees \cite{xgboost}:
+\begin{equation}
+\hat y^{(m)}(\mathbf{x}) = \hat y^{(m-1)}(\mathbf{x}) + \eta\, f_m(\mathbf{x}),
+\end{equation}
+with learning rate $\eta$. Penalties on tree complexity and leaf weights, along with row and column sub-sampling, reduce overfitting.
+
+\paragraph{Error Metrics.} Over $n$ test hours we report
+\begin{equation}
+\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i - \hat y_i)^2},\qquad
+\mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat y_i|,\qquad
+R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i - \hat y_i)^2}{\sum_{i=1}^{n}(y_i - \bar y)^2}.
+\end{equation}
+On held-out test data, $R^2$ turns negative whenever a model's mean squared error is worse than predicting the constant test mean $\bar y$.
+
+\chapter{Dataset and Exploratory Analysis}
+
+\section{Data Description}
+We used the ``Gas Turbine CO and NOx Emission Data Set'' from the UCI Machine Learning Repository \cite{kaya,uci}, collected at a plant in Turkey from 2011 to 2015. Across the five annual CSV files there are 36,733 hourly averaged rows (between 7,152 and 7,628 rows per year) and no missing values. Table~\ref{tab:vars} lists the minimum, mean, and maximum of every column.
+
+\begin{table}[H]
+\centering
+\caption{Variables in the dataset (hourly averages, 2011--2015, $N = 36{,}733$).}
+\label{tab:vars}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Symbol & Variable (unit) & Min & Mean & Max \\
+\midrule
+AT   & Ambient temperature ($^\circ$C)              & $-6.2$  & 17.7   & 37.1 \\
+AP   & Ambient pressure (mbar)                       & 985.9   & 1013.1 & 1036.6 \\
+AH   & Ambient humidity (\%)                         & 24.1    & 77.9   & 100.2 \\
+AFDP & Air filter difference pressure (mbar)         & 2.09    & 3.93   & 7.61 \\
+GTEP & Gas turbine exhaust pressure (mbar)           & 17.7    & 25.6   & 40.7 \\
+TIT  & Turbine inlet temperature ($^\circ$C)         & 1000.8  & 1081.4 & 1100.9 \\
+TAT  & Turbine after temperature ($^\circ$C)         & 511.0   & 546.2  & 550.6 \\
+TEY  & Turbine energy yield (MWh)                    & 100.0   & 133.5  & 179.5 \\
+CDP  & Compressor discharge pressure (mbar)          & 9.85    & 12.06  & 15.16 \\
+\midrule
+CO   & Carbon monoxide (mg/m$^3$)                    & 0.00    & 2.37   & 44.10 \\
+NOx  & Nitrogen oxides (mg/m$^3$)                    & 25.9    & 65.3   & 119.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two control limits are visible in Table~\ref{tab:vars}. TIT stays capped near 1100~$^\circ$C, and TAT hovers around 550~$^\circ$C for more than a quarter of all hours. Both limits come from the turbine governor rather than raw thermodynamics. Energy yield TEY spans 100.0 to 179.5~MWh, so the dataset covers part-load as well as full-load operation.
+
+\section{Inter-Annual Shift in NOx}\label{sec:years}
+Figure~\ref{fig:dist} displays the NOx distribution and yearly box plots. Most readings fall between 55 and 75~mg/m$^3$, with an upper tail up to 119.9~mg/m$^3$. A clear drop separates the first three years from the last two: yearly average NOx stood at 67.6, 68.8, and 70.0~mg/m$^3$ in 2011--2013, then fell to 60.1~mg/m$^3$ in 2014 and 59.9~mg/m$^3$ in 2015. Average values of the nine input sensors hardly moved over the same period. Something on the plant side changed around 2014 (for example combustor overhaul, control retuning, or fuel supply), though the dataset includes no maintenance log.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_nox_distribution.png}
+\caption{Left: histogram of hourly NOx. Right: yearly box plots (outliers hidden), showing the level shift in 2014.}
+\label{fig:dist}
+\end{figure}
+
+\section{Correlation and Feature Relationships}
+Figure~\ref{fig:corr} gives the Pearson correlation matrix across all 11 columns. Among single predictors, ambient temperature has the strongest link with NOx ($r = -0.56$), since cold air raises intake density and mass throughput. Humidity shows a weak positive correlation ($r = 0.17$). That sign appears opposite to cooling by water vapour, simply because relative humidity rises when ambient temperature drops across seasons. TIT correlates negatively with NOx ($r = -0.21$), because TIT is measured after dilution air mixing and moves along with other controller adjustments rather than equalling peak flame temperature.
+
+For CO, load variables carry stronger correlations: TIT ($r = -0.71$), TEY ($-0.57$), CDP ($-0.55$), and GTEP ($-0.52$). Higher turbine loads sustain hotter combustion and burn out CO. TEY, CDP, GTEP, and TIT also correlate tightly with each other, which causes collinearity issues for unregularised linear fits.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{fig_correlation.png}
+\caption{Pearson correlation matrix of all nine inputs and both emission targets.}
+\label{fig:corr}
+\end{figure}
+
+In Figure~\ref{fig:scatter}, NOx is plotted against AT, AH, and TIT coloured by year. Wide vertical scatter at any fixed sensor reading confirms that one variable cannot predict NOx alone. At matched ambient temperatures, the 2014--2015 points sit noticeably lower than 2011--2013 points.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_nox_vs_inputs.png}
+\caption{Hourly NOx plotted against AT, AH, and TIT, coloured by operating year.}
+\label{fig:scatter}
+\end{figure}
+
+\chapter{Experimental Methodology}
+
+\section{Implementation Pipeline}
+The full workflow was written in Python with \texttt{pandas}, \texttt{scikit-learn} \cite{sklearn}, \texttt{xgboost}, and \texttt{matplotlib}. Figure~\ref{fig:flow} traces the pipeline from loading the five CSV files to cross-validation, testing, and drift correction.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, node distance=6mm and 8mm,
+  box/.style={draw, rectangle, minimum width=34mm, minimum height=9mm, align=center},
+  >={Stealth[length=2mm]}]
+  \node[box] (a) {Load 5 yearly files\\(36,733 hours)};
+  \node[box, right=of a] (b) {Exploratory analysis\\(statistics, plots)};
+  \node[box, right=of b] (c) {Choose split\\(A: random, B: by year)};
+  \node[box, below=of c] (d) {Tune 6 models\\(5-fold CV / grid)};
+  \node[box, left=of d] (e) {Test on held-out\\hours or years};
+  \node[box, left=of e] (f) {Importance, drift,\\recalibration};
+  \draw[->] (a) -- (b); \draw[->] (b) -- (c); \draw[->] (c) -- (d);
+  \draw[->] (d) -- (e); \draw[->] (e) -- (f);
+\end{tikzpicture}
+\caption{Modelling pipeline followed in this work.}
+\label{fig:flow}
+\end{figure}
+
+\section{Data Partitioning Schemes}
+We ran two train-test splits because random holdout testing and forward forecasting test different conditions:
+\begin{itemize}
+  \item \textbf{Scheme A (Random 80/20 Split):} All 36,733 hours were shuffled with a fixed seed (\texttt{SEED = 7}) and split into 29,386 training rows and 7,347 test rows. Since every calendar year appears on both sides of the split, Scheme~A tests how accurately inputs map to emissions within known operating regimes.
+  \item \textbf{Scheme B (Forward-in-Time Split):} Following the original benchmark paper \cite{kaya} and real PEMS deployment, models were trained on 2011--2013 data (22,191 hours) and tested on 2014--2015 data (14,542 hours).
+\end{itemize}
+
+\section{Preprocessing and Hyperparameter Tuning}
+For linear regression, polynomial ridge regression, and KNN, inputs were standardised to zero mean and unit variance inside \texttt{scikit-learn} pipelines so validation folds could not leak into scaling statistics. Tree models used unscaled sensor values directly.
+
+Hyperparameters were chosen via 5-fold cross-validation (\texttt{KFold}, shuffled with \texttt{SEED = 7}) on the Scheme~A training split by minimising RMSE over the grids in Table~\ref{tab:grid}. Those selected parameters were reused directly in Scheme~B.
+
+\begin{table}[H]
+\centering
+\caption{Hyperparameter grids tested and best values selected for NOx (same values selected for CO unless noted).}
+\label{tab:grid}
+\small
+\begin{tabular}{p{38mm}p{56mm}p{40mm}}
+\toprule
+Model & Values tried & Selected \\
+\midrule
+Linear regression & -- & -- \\
+Polynomial + ridge & degree 2; $\alpha \in \{0.1, 1, 10\}$ & $\alpha = 0.1$ \\
+KNN & $k \in \{5, 10, 20\}$ & $k = 5$ \\
+Decision tree & max depth $\in\{8, 12, 16\}$, min leaf 5 & depth 16 (CO: 12) \\
+Random forest & 300 trees, 50\% features/split, min leaf $\in\{1,3\}$ & min leaf 1 \\
+XGBoost & 600 trees; max depth $\in\{4,6,8\}$; $\eta\in\{0.03, 0.1\}$; subsample 0.8; colsample 0.8 & depth 8, $\eta = 0.1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\needspace{10\baselineskip}
+\chapter{Results and Discussion}
+
+\section{Random-Split Evaluation (Scheme A)}
+Table~\ref{tab:A} and Figure~\ref{fig:comp} summarise test errors on the Scheme~A random split. Ordinary linear regression explains roughly half of the NOx variance ($R^2 = 0.529$, $\mathrm{RMSE} = 7.95$~mg/m$^3$). Expanding to degree-2 polynomial and interaction terms lifts $R^2$ to $0.763$, which means the response is clearly curved. Tree ensembles improve accuracy further: random forest achieves $R^2 = 0.885$ ($\mathrm{RMSE} = 3.93$~mg/m$^3$), and XGBoost reaches $R^2 = 0.895$ ($\mathrm{RMSE} = 3.76$~mg/m$^3$, $\mathrm{MAE} = 2.52$~mg/m$^3$, under 4\% of the average NOx level).
+
+\begin{table}[H]
+\centering
+\caption{Scheme A (random 80/20 split) results. RMSE and MAE are in mg/m$^3$.}
+\label{tab:A}
+\small
+\begin{tabular}{lcccc@{\hspace{8mm}}cccc}
+\toprule
+ & \multicolumn{4}{c}{NOx} & \multicolumn{4}{c}{CO} \\
+\cmidrule(r{6mm}){2-5}\cmidrule{6-9}
+Model & RMSE & MAE & $R^2$ & Train $R^2$ & RMSE & MAE & $R^2$ & Train $R^2$ \\
+\midrule
+Linear regression   & 7.95 & 5.70 & 0.529 & 0.515 & 1.48 & 0.84 & 0.559 & 0.564 \\
+Polynomial + ridge  & 5.64 & 3.98 & 0.763 & 0.763 & 1.26 & 0.63 & 0.680 & 0.699 \\
+KNN ($k=5$)         & 4.32 & 2.70 & 0.861 & 0.910 & 1.08 & 0.49 & 0.764 & 0.838 \\
+Decision tree       & 5.43 & 3.50 & 0.780 & 0.924 & 1.17 & 0.56 & 0.727 & 0.830 \\
+Random forest       & 3.93 & 2.57 & 0.885 & 0.983 & 1.07 & 0.47 & 0.771 & 0.970 \\
+XGBoost             & \textbf{3.76} & \textbf{2.52} & \textbf{0.895} & 0.991 & \textbf{1.06} & 0.49 & \textbf{0.775} & 0.991 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_model_comparison.png}
+\caption{Test $R^2$ across the six models under Scheme A for NOx (left) and CO (right).}
+\label{fig:comp}
+\end{figure}
+
+Train $R^2$ versus test $R^2$ shows which models overfit. The single decision tree scores $0.924$ on training rows yet drops to $0.780$ on test rows. Random forest and XGBoost reach $0.983$ and $0.991$ in training, though bagging and shrinkage penalties keep test scores near $0.89$. KNN ($k = 5$) performs surprisingly well at $R^2 = 0.861$. With 29,386 randomly drawn training hours across the same five years, most test hours sit close to adjacent hours from the same operating day in the training set, so nearest-neighbour lookup works well here.
+
+Figure~\ref{fig:parity} shows parity plots for linear regression and XGBoost. Linear regression pulls predictions toward the middle of the range; it over-predicts low NOx hours and under-predicts high ones. XGBoost stays close to the diagonal across most hours, with wider scatter mainly above 90~mg/m$^3$ where few training points exist.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_parity.png}
+\caption{Predicted versus measured NOx on the Scheme A test set for linear regression (left) and XGBoost (right).}
+\label{fig:parity}
+\end{figure}
+
+\section{Input Variable Importance}
+We checked feature importance in the Scheme~A XGBoost NOx model using split gain (share of total training error reduction) and test-set permutation importance (RMSE rise when one feature column is shuffled). Both measures rank the same top inputs (Figure~\ref{fig:imp}). Ambient temperature AT comes first (+9.6~mg/m$^3$ RMSE increase when shuffled), followed by TIT and TAT, and then GTEP and TEY. Ambient pressure and humidity contribute very little.
+
+These rankings make physical sense. AT governs inlet air density and compressor air mass flow, while TIT and TAT measure firing temperatures connected to Zeldovich NOx rates. Although TIT had only a weak linear correlation ($r = -0.21$) in Section~3.3, tree splits recover its joint effect alongside ambient and load sensors.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_feature_importance.png}
+\caption{Feature importance for the XGBoost NOx model: share of split gain (left) and permutation RMSE increase (right).}
+\label{fig:imp}
+\end{figure}
+
+\section{CO Prediction Performance}
+CO prediction is weaker than NOx across every model in Table~\ref{tab:A}, topping out at $R^2 = 0.775$ ($\mathrm{RMSE} = 1.06$~mg/m$^3$) for XGBoost, with random forest ($0.771$) and KNN ($0.764$) just behind. Figure~\ref{fig:co} makes the cause obvious. Normal operation stays around 1--3~mg/m$^3$, but rare transient spikes reach 44.10~mg/m$^3$, likely during start-ups or sudden load changes. Hourly averaging smooths over short intra-hour events, and those rare spikes appear too seldom in training for any model to predict the upper tail accurately.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_co.png}
+\caption{Left: CO histogram on a log vertical scale. Right: Scheme A parity plot for CO using XGBoost.}
+\label{fig:co}
+\end{figure}
+
+\section{Forward-Time Evaluation and Drift (Scheme B)}\label{sec:B}
+Randomly shuffled validation hides time-dependent drift. When trained on 2011--2013 and tested directly on 2014--2015 without recalibration, every tested model fails (Table~\ref{tab:B}, ``No correction''). Linear regression falls to $R^2 = 0.059$, random forest drops to $-0.286$, and XGBoost drops to $-0.443$.
+
+Figure~\ref{fig:drift} plots the mean error (measured minus predicted NOx) of the 2011--2013 XGBoost model across 24 equal time blocks of 2014 and 2015. Every block is negative, averaging $-7.8$~mg/m$^3$ in 2014 and $-13.1$~mg/m$^3$ in 2015. Because tree ensembles fit the 2011--2013 emission surface closely, they over-predict once plant NOx drops in 2014 (Section~\ref{sec:years}). The larger bias in 2015 shows that drift kept growing over time rather than happening as one fixed step. Scheme~A scores looked strong mainly because 2014--2015 hours were included in training.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_residual_drift.png}
+\caption{Mean error (measured minus predicted) of the 2011--2013 XGBoost model across 24 blocks of 2014--2015. Negative bars indicate over-prediction.}
+\label{fig:drift}
+\end{figure}
+
+\section{Periodic Bias Recalibration}
+Real PEMS installations are checked periodically against a reference stack analyser. We tested two simple offset updates on 2014--2015 predictions using only past measurements:
+\begin{itemize}
+  \item \textbf{Weekly recalibration:} At the start of week $k-1$, 24 hours of reference analyser readings are assumed available. Their mean error is added as a constant bias correction to every hour in week $k$.
+  \item \textbf{Daily rolling correction:} If an analyser runs most of the time and PEMS fills short outages, the mean error over the previous 24 hours is added to each new prediction.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Scheme B (train 2011--2013, test 2014--2015) NOx results without and with bias correction. RMSE and MAE are in mg/m$^3$.}
+\label{tab:B}
+\small
+\begin{tabular}{lccccccccc}
+\toprule
+ & \multicolumn{3}{c}{No correction} & \multicolumn{3}{c}{Weekly recalibration} & \multicolumn{3}{c}{Daily rolling correction} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Model & RMSE & MAE & $R^2$ & RMSE & MAE & $R^2$ & RMSE & MAE & $R^2$ \\
+\midrule
+Linear regression & 10.26 & 8.24 & 0.059 & 8.59 & 6.03 & 0.340 & 6.17 & 3.94 & 0.660 \\
+Random forest     & 11.99 & 10.66 & $-0.286$ & 6.22 & 4.48 & 0.654 & 4.91 & 3.15 & 0.784 \\
+XGBoost           & 12.71 & 11.11 & $-0.443$ & 6.69 & 4.90 & 0.600 & 5.43 & 3.68 & 0.736 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One day of reference readings per week brings XGBoost from $R^2 = -0.443$ back to $0.600$ ($\mathrm{RMSE} = 6.69$~mg/m$^3$) and random forest from $-0.286$ to $0.654$ ($\mathrm{RMSE} = 6.22$~mg/m$^3$). Daily rolling updates raise random forest to $R^2 = 0.784$ and XGBoost to $0.736$ (Table~\ref{tab:B}). With the mean offset corrected, both tree ensembles beat linear regression again because they capture hour-to-hour variations better. Figure~\ref{fig:recal} shows two weeks in 2015: raw XGBoost tracks the daily shape roughly 10--15~mg/m$^3$ too high, and weekly recalibration brings it close to measured NOx except at a few brief peaks.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_recalibration.png}
+\caption{Measured NOx over two weeks in 2015 compared with raw and weekly recalibrated XGBoost (trained on 2011--2013).}
+\label{fig:recal}
+\end{figure}
+
+Even with daily updates, Scheme~B scores ($R^2 = 0.60$--$0.78$) stay below Scheme~A ($0.885$--$0.895$). Subtracting an additive bias fixes level shifts, but if combustion slopes or sensor sensitivities change over time, the model itself must be retrained on recent hours.
+
+\chapter{Conclusions}
+
+\section{Summary of Findings}
+Under a random 80/20 split across all five years (Scheme~A), standard turbine measurements predict hourly NOx accurately. XGBoost achieved $R^2 = 0.895$ ($\mathrm{RMSE} = 3.76$~mg/m$^3$) and random forest achieved $R^2 = 0.885$, far ahead of linear regression ($R^2 = 0.529$) and degree-2 polynomial ridge regression ($R^2 = 0.763$). Nonlinear interactions clearly matter. Feature importance ranked ambient temperature (+9.6~mg/m$^3$ permutation RMSE increase), TIT, and TAT highest, matching thermal NOx dependence on inlet air density and firing temperature.
+
+For CO, peak $R^2$ reached only $0.775$ (XGBoost). Rare transient spikes up to 44.10~mg/m$^3$ are smoothed out in hourly averages and poorly captured from steady-state inputs alone.
+
+Forward-in-time testing (Scheme~B) exposed a major practical limitation. Because average NOx dropped by roughly 9~mg/m$^3$ from 2014 onward without matching input shifts, models trained on 2011--2013 failed on 2014--2015 ($R^2 = -0.443$ for XGBoost). Any PEMS model meant for plant operation should therefore be validated on future years rather than random splits. Adding a weekly 24-hour reference check lifted XGBoost back to $R^2 = 0.600$ and random forest to $0.654$. Periodic bias calibration therefore keeps empirical PEMS useful over multi-year runs.
+
+\section{Limitations and Scope for Future Work}
+This dataset provides only hourly averages and contains no maintenance logs or fuel composition records, so the exact cause of the 2014 NOx drop remains unknown, and recalibration had to be simulated using held-out stack readings rather than a separate portable analyser. Extending this work with rolling-window retraining over recent months would address slope changes as well as mean shifts. Including lagged inputs from prior hours ($t-1$, $t-2$) could help capture transient CO spikes, and quantile regression could provide prediction intervals to flag unfamiliar turbine states.
+
+{\small
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{References}
+
+\bibitem{kaya}
+H.~Kaya, P.~T\"ufekci and E.~Uzun, ``Predicting CO and NOx emissions from gas turbines: novel data and a benchmark PEMS,'' \emph{Turkish Journal of Electrical Engineering and Computer Sciences}, vol.~27, no.~6, pp.~4783--4796, 2019.
+
+\bibitem{uci}
+UCI Machine Learning Repository, ``Gas Turbine CO and NOx Emission Data Set,'' 2019. Available: https://archive.ics.uci.edu (accessed November 2026).
+
+\bibitem{turns}
+S.~R.~Turns, \emph{An Introduction to Combustion: Concepts and Applications}, 3rd ed., McGraw-Hill, 2012.
+
+\bibitem{epa}
+U.S. Environmental Protection Agency, ``Performance Specification 16 for predictive emission monitoring systems,'' 40 CFR Part 60, Appendix B.
+
+\bibitem{breiman}
+L.~Breiman, ``Random forests,'' \emph{Machine Learning}, vol.~45, pp.~5--32, 2001.
+
+\bibitem{xgboost}
+T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. on Knowledge Discovery and Data Mining}, pp.~785--794, 2016.
+
+\bibitem{sklearn}
+F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{hastie}
+T.~Hastie, R.~Tibshirani and J.~Friedman, \emph{The Elements of Statistical Learning}, 2nd ed., Springer, 2009.
+
+\bibitem{notes}
+K.~Singh, \emph{AI-ML in Chemical Engineering}, lecture notes, MNIT Jaipur, 2026.
+\end{thebibliography}
+}
+
+\end{document}

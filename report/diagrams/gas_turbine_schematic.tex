@@ -1,0 +1,37 @@
+% Gas turbine schematic (Figure 2.1 of the report) - standalone version
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc}
+\begin{document}
+\begin{tikzpicture}[>={Stealth[length=2.2mm]}, font=\small, line width=0.7pt]
+  % compressor (converging) and turbine (diverging)
+  \draw (0,1.1) -- (2.0,0.55) -- (2.0,-0.55) -- (0,-1.1) -- cycle;
+  \node at (1.0,0) {Compressor};
+  \draw (2.0,-0.55) rectangle (4.2,0.55);
+  \node at (3.1,0) {Combustor};
+  \draw (4.2,0.55) -- (6.2,1.1) -- (6.2,-1.1) -- (4.2,-0.55) -- cycle;
+  \node at (5.2,0) {Turbine};
+  % shaft and generator
+  \draw[line width=1.6pt] (6.2,0) -- (7.4,0);
+  \draw (7.4,-0.6) rectangle (9.0,0.6); \node at (8.2,0) {Generator};
+  \draw[->] (9.0,0) -- (10.0,0) node[right]{TEY};
+  % air inlet with filter
+  \draw (-1.6,-0.5) rectangle (-1.2,0.5);
+  \foreach \y in {-0.35,-0.15,0.05,0.25} \draw (-1.6,\y) -- (-1.2,\y+0.15);
+  \draw[->] (-2.8,0) -- (-1.6,0) node[pos=0.0,above]{Air};
+  \draw[->] (-1.2,0) -- (0,0);
+  \node[align=center,below] at (-1.4,-0.6) {Filter\\(AFDP)};
+  \node[align=center,above] at (-2.4,0.15) {AT, AP, AH};
+  % fuel
+  \draw[->] (3.1,1.6) -- (3.1,0.55) node[pos=0,above]{Natural gas};
+  % labels
+  \node[below] at (2.0,-0.6) {CDP};
+  \node[below] at (4.2,-0.6) {TIT};
+  % exhaust and stack
+  \draw[->] (6.2,0.8) -- (6.9,0.8) -- (6.9,2.3);
+  \draw (6.6,2.3) rectangle (7.2,3.3);
+  \node[right,align=left] at (7.3,2.6) {Exhaust: TAT, GTEP\\Stack analyser: NOx, CO};
+\end{tikzpicture}
+\end{document}
